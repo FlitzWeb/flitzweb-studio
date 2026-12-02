@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq, gte, isNull, or } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
+import { cache } from "react";
 import { clients, db, payments, sites, subscriptionCharges, subscriptions } from "@/db";
 import { addDays, addMonths, diffDays, formatMonth, monthStart, todayISO } from "@/lib/dates";
 import { formatEuro } from "@/lib/format";
@@ -41,8 +42,11 @@ type Filter = { clientId?: number; unpaid?: boolean };
 // `no_billing` clients (family, pro bono) are left out of everything here.
 const paying = eq(clients.billingType, "paying");
 
-/** All invoices and charges matching the filter. Generates due charges first. */
-export async function getMoneyItems(filter: Filter = {}): Promise<MoneyItem[]> {
+/**
+ * All invoices and charges matching the filter. Generates due charges first.
+ * `cache`: the Geld page reads the unfiltered list twice (summary + all-time totals).
+ */
+export const getMoneyItems = cache(async (filter: Filter = {}): Promise<MoneyItem[]> => {
   await ensureCharges();
   const today = todayISO();
 
@@ -116,7 +120,7 @@ export async function getMoneyItems(filter: Filter = {}): Promise<MoneyItem[]> {
     })),
   ];
   return items.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-}
+});
 
 const stateOrder: Record<SubscriptionState, number> = { running: 0, free: 1, upcoming: 2, stopped: 3 };
 

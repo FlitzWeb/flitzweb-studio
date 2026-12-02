@@ -1,5 +1,7 @@
 import { AlertTriangle, CircleCheck, Clock, Plus, Repeat } from "lucide-react";
 import type { Metadata } from "next";
+import { getAllTimeTotals } from "@/features/money/allTime";
+import { AllTimeTotals } from "@/features/money/AllTimeTotals";
 import { MoneyTabs } from "@/features/money/MoneyTabs";
 import Link from "next/link";
 import { KpiCard } from "@/components/KpiCard";
@@ -16,9 +18,10 @@ export const metadata: Metadata = { title: "Geld" };
 
 export default async function MoneyPage() {
   await requireSession(); // the real check (the proxy only redirects early)
-  const [summary, subscriptions] = await Promise.all([
+  const [summary, subscriptions, allTime] = await Promise.all([
     getMoneySummary(),
     getSubscriptions({ current: true }),
+    getAllTimeTotals(),
   ]);
 
   return (
@@ -39,6 +42,8 @@ export default async function MoneyPage() {
           </Link>
         </div>
       </header>
+
+      <AllTimeTotals t={allTime} />
 
       <MoneyTabs active="/geld" />
 

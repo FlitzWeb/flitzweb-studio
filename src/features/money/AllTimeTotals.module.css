@@ -1,0 +1,119 @@
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.meta {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 550;
+  color: var(--ink-3);
+}
+
+/* Three numbers side by side, split by hairlines. */
+.nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.num {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--line);
+}
+.num:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.num dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+/* The dot matches the bar below. */
+.num[data-kind] dt::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--chart-1);
+}
+.num[data-kind="out"] dt::before {
+  background: var(--chart-4);
+}
+
+.num dd {
+  margin: 0;
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-weight: 750;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.num[data-tone="ok"] dd {
+  color: var(--ok);
+}
+.num[data-tone="danger"] dd {
+  color: var(--danger);
+}
+
+.num p {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 550;
+  color: var(--ink-3);
+}
+
+/* In and out, scaled to the bigger of the two. */
+.bars {
+  display: grid;
+  gap: 6px;
+}
+.bar {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--chart-track);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: var(--chart-1);
+}
+.bar[data-kind="out"] i {
+  background: var(--chart-4);
+}
+
+/* Phones: two numbers on top, the result underneath. */
+@media (max-width: 619px) {
+  .panel {
+    padding: var(--space-4);
+  }
+  .nums {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+  }
+  .num:nth-child(3) {
+    grid-column: 1 / -1;
+    padding: var(--space-3) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .num dd {
+    font-size: 1.5rem;
+  }
+}

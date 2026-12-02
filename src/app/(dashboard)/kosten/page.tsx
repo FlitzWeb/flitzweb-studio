@@ -1,5 +1,7 @@
 import { CalendarClock, Plus, Receipt, Scale, Wallet } from "lucide-react";
 import type { Metadata } from "next";
+import { getAllTimeTotals } from "@/features/money/allTime";
+import { AllTimeTotals } from "@/features/money/AllTimeTotals";
 import { MoneyTabs } from "@/features/money/MoneyTabs";
 import Link from "next/link";
 import { KpiCard } from "@/components/KpiCard";
@@ -16,7 +18,7 @@ export const metadata: Metadata = { title: "Kosten" };
 
 export default async function CostsPage() {
   await requireSession(); // the real check (the proxy only redirects early)
-  const o = await getCostsOverview();
+  const [o, allTime] = await Promise.all([getCostsOverview(), getAllTimeTotals()]);
   const year = todayISO().slice(0, 4);
 
   return (
@@ -33,6 +35,8 @@ export default async function CostsPage() {
           </Link>
         </div>
       </header>
+
+      <AllTimeTotals t={allTime} />
 
       <MoneyTabs active="/kosten" />
 
